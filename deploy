@@ -1,0 +1,30 @@
+name: 自动部署博客
+# 触发条件：main分支提交代码时自动运行
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # 拉取仓库全部源码
+      - name: 拉取代码
+        uses: actions/checkout@v4
+      # 配置Python环境
+      - name: 安装Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # 安装MkDocs
+      - name: 安装博客构建工具
+        run: pip install mkdocs
+      # 生成静态网页文件
+      - name: 构建静态站点
+        run: mkdocs build
+      # 自动部署到GitHub Pages
+      - name: 发布网页
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
